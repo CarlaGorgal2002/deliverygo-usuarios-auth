@@ -49,6 +49,8 @@ public class ApiRequestFilter extends OncePerRequestFilter {
         boolean invalido = recibido != null && !CORRELATION_VALIDO.matcher(recibido).matches();
         // Si la cabecera es inválida no se reutiliza: se genera un ID nuevo y se rechaza la solicitud.
         String correlationId = recibido == null || invalido ? UUID.randomUUID().toString() : recibido;
+    // CU01-02 crea el correlationId -> si el pedido no trae número, inventá uno; si trae, usá ese
+    //Sirve para rastrear el pedido en los logs
 
         request.setAttribute(ErrorResponses.CORRELATION_ATTRIBUTE, correlationId);
         response.setHeader(CORRELATION_HEADER, correlationId);
