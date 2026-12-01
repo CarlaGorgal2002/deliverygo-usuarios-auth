@@ -156,8 +156,9 @@ Configuración por variables de entorno (todas opcionales en desarrollo):
 
 | Variable | Uso | Valor por defecto |
 |---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | Ubicación de PostgreSQL | `localhost`, `5432`, `deliverygo_usuarios` |
-| `DB_USERNAME` y `DB_PASSWORD` | Credenciales de PostgreSQL; `docker-compose.yml` usa las mismas variables para crear la base | `deliverygo` y `deliverygo` (sólo desarrollo local) |
+| `SERVER_PORT` | Puerto HTTP al ejecutar con Maven; el contenedor publica el puerto fijo de su archivo Compose | `8089` |
+| `H2_CONSOLE_ENABLED` | Habilita la consola web de H2 para desarrollo local | `true` |
+| `DEMO_USER_ENABLED` | Crea el usuario CLIENTE de demostración al arrancar | `true` |
 | `JWT_SECRET` | Secreto de firma del JWT, mínimo 32 caracteres | Valor de desarrollo local; **no usarlo en ambientes compartidos** |
 | `JWT_EXPIRATION_MINUTES` | Vigencia del token | `60` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes del Portal, separados por coma | `http://localhost:5173,http://localhost:5174` |
@@ -168,7 +169,9 @@ Configuración por variables de entorno (todas opcionales en desarrollo):
 | `NOTIFICACIONES_URL` y `NOTIFICACIONES_TIMEOUT_MS` | URL base y tiempo de espera del cliente HTTP de Notificaciones. Si la URL apunta a este mismo servicio (mismo puerto en localhost), la app no arranca | `http://localhost:8089` y `2000` |
 | `NOTIFICACIONES_PLANTILLA_BIENVENIDA` y `NOTIFICACIONES_PLANTILLA_RECUPERACION` | Nombres de las plantillas en Notificaciones | `USUARIO_BIENVENIDA_EMAIL` y `RECUPERACION_PASSWORD_EMAIL` |
 
-`src/main/resources/application.properties.example` documenta el resto de la configuración. No se deben subir secretos reales al repositorio.
+La configuración vigente está en [`application.properties`](src/main/resources/application.properties); [`application.properties.example`](src/main/resources/application.properties.example) sirve como referencia. Las variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` de la versión anterior no están conectadas a la configuración actual de H2.
+
+Con Maven, definir las variables en la misma terminal antes de arrancar. Con Docker, `compose.backend.yaml` sólo pasa las variables listadas en su bloque `environment`; exportar otra variable en la terminal no basta para enviarla al contenedor. No se deben subir secretos reales al repositorio.
 
 - Swagger UI: `http://localhost:8089/swagger-ui.html` (JSON en `/v3/api-docs`).
 - Base de datos: H2 en memoria. La consola web está en `http://localhost:8089/h2-console` (JDBC URL `jdbc:h2:mem:deliverygo_usuarios`, usuario `sa`, sin contraseña); se desactiva con `H2_CONSOLE_ENABLED=false`. Al arrancar se crean los roles CLIENTE, COMERCIO, REPARTIDOR y ADMIN.
