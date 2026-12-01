@@ -105,7 +105,7 @@ doc/openapi/             Contrato OpenAPI, trazabilidad y verificación
 doc/postman/             Colecciones, environment local y evidencia sin credenciales
 doc/BACKLOG.md          Backlog de los diez casos de uso y su estado
 doc/ACTA_DECISIONES.md  Acta de decisiones técnicas (DM y DC) y cambios del cierre
-Dockerfile, compose.backend.yaml, docker-compose.yml   Imagen del backend y base PostgreSQL
+Dockerfile, compose.backend.yaml   Imagen y ejecución del backend con H2 en memoria
 doc/integracion/         Guía entre módulos, hallazgos y parche para Notificaciones
 entregables/              Paquete Swagger histórico de primera entrega
 src/main/java/ar/edu/uade/api/deliverygo/usuarios/
@@ -142,12 +142,12 @@ mvn spring-boot:run      # levanta el servicio en http://localhost:8089
 mvn test                 # 92 pruebas automáticas; usan H2 en memoria, no necesitan Docker
 ```
 
-También se puede levantar el backend dentro de la red de Docker Compose junto con PostgreSQL (clase 13). Detener antes `mvn spring-boot:run`: ambos usan el puerto 8089.
+También se puede levantar el backend en un contenedor con H2 dentro del mismo proceso (clase 13). Detener antes `mvn spring-boot:run`: ambos usan el puerto 8089. Ejecutar desde la raíz del repositorio:
 
 ```bash
-docker compose -f docker-compose.yml -f compose.backend.yaml up -d --build
-docker compose -f docker-compose.yml -f compose.backend.yaml logs -f backend
-docker compose -f docker-compose.yml -f compose.backend.yaml exec postgres psql -U deliverygo -d deliverygo_usuarios -c "SELECT id, email, estado FROM usuarios;"
+docker compose -f compose.backend.yaml up -d --build
+docker compose -f compose.backend.yaml logs -f backend
+docker compose -f compose.backend.yaml down
 ```
 
 `docker compose down` apaga la base sin perder los datos; `docker compose down -v` también los borra. Al arrancar, Hibernate crea las tablas que falten (`ddl-auto=update`) y la aplicación carga los roles y, si se configuró, el administrador inicial sólo si no existen. Cambiar `ADMIN_PASSWORD` no cambia la contraseña de una cuenta ya creada.
