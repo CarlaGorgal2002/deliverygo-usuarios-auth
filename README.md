@@ -64,6 +64,16 @@ Base URL: `/api/v1`. Son públicos el registro, el login y la recuperación de c
 
 Los errores siguen el formato normalizado del ecosistema: `timestamp`, `status`, `code`, `message`, `path`, `correlationId` (y `details` en `VALIDATION_ERROR`). Cada respuesta devuelve la cabecera `X-Correlation-Id`.
 
+### Comprobar que el servicio está levantado
+
+Además de las dieciséis operaciones de negocio, `GET /api/v1/status` es un chequeo público de vida del servicio. En otra terminal PowerShell, con el backend iniciado:
+
+```powershell
+Invoke-RestMethod -Method Get -Uri 'http://localhost:8089/api/v1/status'
+```
+
+La respuesta HTTP esperada es `200` con cuerpo `{"status":"ok"}` (PowerShell lo muestra como un objeto). No requiere JWT ni consulta la base de datos: confirma que el servicio responde, pero no verifica las integraciones externas. Si se cambió `SERVER_PORT`, ajustar el puerto de la URL.
+
 ## Integraciones
 
 | ID | Módulo | Dirección | Estado |
