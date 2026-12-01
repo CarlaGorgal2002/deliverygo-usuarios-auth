@@ -124,7 +124,7 @@ Grupo 02 · Aplicaciones Interactivas · UADE · Prof. Alejandro Foglino: Camach
 - Un JWT emitido no se revoca: conserva su rol hasta vencer. El rol y el estado vigentes se consultan con CU-09 y CU-10.
 - Las lecturas entre módulos no llevan credencial: cualquiera que llegue a la API puede leer el perfil, el email, el teléfono y las direcciones de un usuario si conoce su id. Es una decisión para simplificar la integración del TP; en un ambiente real esas rutas quedarían sólo en la red interna o detrás de un gateway.
 - Notificaciones se llama de forma sincrónica y con timeout, después de guardar. Si el módulo falla, el envío se registra y se pierde: no hay cola ni reintento (los brokers quedan como evolución).
-- Hibernate crea las tablas con `ddl-auto=update`; en producción se usarían migraciones (Flyway), como indica la clase 3.
+- H2 almacena los datos en memoria y Hibernate usa `ddl-auto=create-drop`: los datos no sobreviven al reinicio. En producción se requerirían una base persistente y migraciones (Flyway), como indica la clase 3.
 - Las integraciones con Pedidos, Pagos, Logística, Opiniones y Analítica y el Portal dependen de los ajustes de esos equipos; el detalle está en [Integración](doc/integracion/README.md).
 
 ## Flujo de trabajo con Git
@@ -150,7 +150,7 @@ docker compose -f compose.backend.yaml logs -f backend
 docker compose -f compose.backend.yaml down
 ```
 
-`docker compose down` apaga la base sin perder los datos; `docker compose down -v` también los borra. Al arrancar, Hibernate crea las tablas que falten (`ddl-auto=update`) y la aplicación carga los roles y, si se configuró, el administrador inicial sólo si no existen. Cambiar `ADMIN_PASSWORD` no cambia la contraseña de una cuenta ya creada.
+La base H2 vive en la memoria del proceso: detener el servicio o el contenedor pierde los datos, aunque no se borren volúmenes de Docker. En cada arranque, Hibernate recrea las tablas (`ddl-auto=create-drop`) y la aplicación carga los roles, el usuario demo si está habilitado y el administrador si se configuró. Antes de una demo, volver a crear los usuarios y direcciones necesarios; los IDs de una ejecución anterior no deben reutilizarse como datos persistentes.
 
 Configuración por variables de entorno (todas opcionales en desarrollo):
 
