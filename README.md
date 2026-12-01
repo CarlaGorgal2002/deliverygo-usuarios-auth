@@ -17,9 +17,9 @@ Entrega actual: [cierre del módulo — 16/11/2026](doc/ENTREGA_FINAL.md). El [p
 - Java 25 y Maven
 - Spring Boot (Web, Data JPA, Validation, Security)
 - JWT para la sesión
-- PostgreSQL 16 como base propia del módulo (levantada con Docker Compose); H2 en memoria sólo para las pruebas automáticas
+- H2 en memoria como base propia del módulo y para las pruebas automáticas
 - OpenAPI / Swagger UI para documentar los contratos
-- Docker y Docker Compose para la base de datos y, opcionalmente, para el propio backend (Dockerfile multi-stage)
+- Docker y Docker Compose opcionales para ejecutar el backend (Dockerfile multi-stage)
 - Postman para probar los endpoints
 
 ## Casos de uso
@@ -135,10 +135,9 @@ Grupo 02 · Aplicaciones Interactivas · UADE · Prof. Alejandro Foglino: Camach
 
 ## Instalación y ejecución
 
-Requisitos: JDK 25, Maven (ver el instructivo de la cátedra) y Docker para la base de datos.
+Requisitos: JDK 25 y Maven (ver el instructivo de la cátedra). La ejecución local usa H2 en memoria y no necesita Docker.
 
 ```bash
-docker compose up -d     # levanta PostgreSQL en localhost:5432 (los datos persisten en un volumen)
 mvn spring-boot:run      # levanta el servicio en http://localhost:8089
 mvn test                 # 92 pruebas automáticas; usan H2 en memoria, no necesitan Docker
 ```
@@ -189,7 +188,6 @@ $env:ADMIN_EMAIL = 'admin@deliverygo.test'
 $env:ADMIN_PASSWORD = 'AdminDemo2026!'
 # Opcional, sólo para ver el token de recuperación en el log del mock local:
 $env:MOCK_LOG_RECOVERY_TOKEN = 'true'
-docker compose up -d
 mvn spring-boot:run
 ```
 
