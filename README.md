@@ -17,9 +17,9 @@ Entrega actual: [cierre del módulo — 16/11/2026](doc/ENTREGA_FINAL.md). El [p
 - Java 25 y Maven
 - Spring Boot (Web, Data JPA, Validation, Security)
 - JWT para la sesión
-- PostgreSQL 16 como base propia del módulo (levantada con Docker Compose); H2 en memoria sólo para las pruebas automáticas
+- H2 en memoria como base propia del módulo y para las pruebas automáticas
 - OpenAPI / Swagger UI para documentar los contratos
-- Docker y Docker Compose para la base de datos y, opcionalmente, para el propio backend (Dockerfile multi-stage)
+- Docker y Docker Compose opcionales para ejecutar el backend (Dockerfile multi-stage)
 - Postman para probar los endpoints
 
 ## Casos de uso
@@ -64,6 +64,16 @@ Base URL: `/api/v1`. Son públicos el registro, el login y la recuperación de c
 
 Los errores siguen el formato normalizado del ecosistema: `timestamp`, `status`, `code`, `message`, `path`, `correlationId` (y `details` en `VALIDATION_ERROR`). Cada respuesta devuelve la cabecera `X-Correlation-Id`.
 
+### Comprobar que el servicio está levantado
+
+Además de las dieciséis operaciones de negocio, `GET /api/v1/status` es un chequeo público de vida del servicio. En otra terminal PowerShell, con el backend iniciado:
+
+```powershell
+Invoke-RestMethod -Method Get -Uri 'http://localhost:8089/api/v1/status'
+```
+
+La respuesta HTTP esperada es `200` con cuerpo `{"status":"ok"}` (PowerShell lo muestra como un objeto). No requiere JWT ni consulta la base de datos: confirma que el servicio responde, pero no verifica las integraciones externas. Si se cambió `SERVER_PORT`, ajustar el puerto de la URL.
+
 ## Integraciones
 
 | ID | Módulo | Dirección | Estado |
@@ -105,7 +115,7 @@ doc/openapi/             Contrato OpenAPI, trazabilidad y verificación
 doc/postman/             Colecciones, environment local y evidencia sin credenciales
 doc/BACKLOG.md          Backlog de los diez casos de uso y su estado
 doc/ACTA_DECISIONES.md  Acta de decisiones técnicas (DM y DC) y cambios del cierre
-Dockerfile, compose.backend.yaml, docker-compose.yml   Imagen del backend y base PostgreSQL
+Dockerfile, compose.backend.yaml   Imagen y ejecución del backend con H2 en memoria
 doc/integracion/         Guía entre módulos, hallazgos y parche para Notificaciones
 entregables/              Paquete Swagger histórico de primera entrega
 src/main/java/ar/edu/uade/api/deliverygo/usuarios/
@@ -118,13 +128,27 @@ src/test/java/ar/edu/uade/api/deliverygo/usuarios/   Pruebas de integración y u
 
 Grupo 02 · Aplicaciones Interactivas · UADE · Prof. Alejandro Foglino: Camacho Lucas, Gorgal Carla Fátima, Hanine Santiago y Safadie Ezra. La participación de cada integrante se comprueba en el historial de commits y Pull Requests del repositorio.
 
+### Evidencia de aportes de Carla Fátima Gorgal
+
+Para acompañar la revisión de la entrega, esta selección enlaza cambios registrados con autoría `CarlaGorgal2002`. Los enlaces permiten revisar el contenido y las coautorías consignadas en cada commit; no representan un inventario de los aportes de todo el equipo ni una atribución exclusiva de todo el módulo.
+
+| Trabajo registrado | Evidencia en el historial |
+|---|---|
+| Implementación de los nueve endpoints de CU-01 a CU-05, validaciones, JWT y pruebas | [2f75d4b](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/2f75d4b8a3cf2f1ae4415760b3aedf697e8e9ae4) |
+| Implementación de CU-06 a CU-10: administración, recuperación de contraseña, sesión y consultas de módulos | [21b2d3e](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/21b2d3eca0d33d2c699e322d3d693ff882e618bd) |
+| Entrega con Postman, diagramas y evidencia de integración | [97588f1](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/97588f17537da27020a226cc5d7dfe53963d35c1) |
+| Revisión de los quince diagramas con capas y participantes de la plantilla | [36655ea](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/36655ea9fac56420be464d296f45332ed2f40432) |
+| Consolidación del acta de decisiones técnicas | [ce9e64d](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/ce9e64da51e2c0dbb84e9b46d16ed4708d1882c8) |
+
+El conteo de commits no mide por sí solo el alcance ni la calidad del trabajo: conviene evaluar los cambios, los casos de uso y sus pruebas. Las decisiones de estos commits son históricas; la configuración vigente y las modificaciones posteriores del equipo se describen en las demás secciones y en el historial completo.
+
 ## Limitaciones conocidas
 
 - La firma del JWT es HS256 con un secreto compartido (`JWT_SECRET`). La firma asimétrica que menciona la clase 11 requiere acordar el algoritmo y la distribución de claves con los demás equipos.
 - Un JWT emitido no se revoca: conserva su rol hasta vencer. El rol y el estado vigentes se consultan con CU-09 y CU-10.
 - Las lecturas entre módulos no llevan credencial: cualquiera que llegue a la API puede leer el perfil, el email, el teléfono y las direcciones de un usuario si conoce su id. Es una decisión para simplificar la integración del TP; en un ambiente real esas rutas quedarían sólo en la red interna o detrás de un gateway.
 - Notificaciones se llama de forma sincrónica y con timeout, después de guardar. Si el módulo falla, el envío se registra y se pierde: no hay cola ni reintento (los brokers quedan como evolución).
-- Hibernate crea las tablas con `ddl-auto=update`; en producción se usarían migraciones (Flyway), como indica la clase 3.
+- H2 almacena los datos en memoria y Hibernate usa `ddl-auto=create-drop`: los datos no sobreviven al reinicio. En producción se requerirían una base persistente y migraciones (Flyway), como indica la clase 3.
 - Las integraciones con Pedidos, Pagos, Logística, Opiniones y Analítica y el Portal dependen de los ajustes de esos equipos; el detalle está en [Integración](doc/integracion/README.md).
 
 ## Flujo de trabajo con Git
@@ -135,30 +159,30 @@ Grupo 02 · Aplicaciones Interactivas · UADE · Prof. Alejandro Foglino: Camach
 
 ## Instalación y ejecución
 
-Requisitos: JDK 25, Maven (ver el instructivo de la cátedra) y Docker para la base de datos.
+Requisitos: JDK 25 y Maven (ver el instructivo de la cátedra). La ejecución local usa H2 en memoria y no necesita Docker.
 
 ```bash
-docker compose up -d     # levanta PostgreSQL en localhost:5432 (los datos persisten en un volumen)
 mvn spring-boot:run      # levanta el servicio en http://localhost:8089
 mvn test                 # 92 pruebas automáticas; usan H2 en memoria, no necesitan Docker
 ```
 
-También se puede levantar el backend dentro de la red de Docker Compose junto con PostgreSQL (clase 13). Detener antes `mvn spring-boot:run`: ambos usan el puerto 8089.
+También se puede levantar el backend en un contenedor con H2 dentro del mismo proceso (clase 13). Detener antes `mvn spring-boot:run`: ambos usan el puerto 8089. Ejecutar desde la raíz del repositorio:
 
 ```bash
-docker compose -f docker-compose.yml -f compose.backend.yaml up -d --build
-docker compose -f docker-compose.yml -f compose.backend.yaml logs -f backend
-docker compose -f docker-compose.yml -f compose.backend.yaml exec postgres psql -U deliverygo -d deliverygo_usuarios -c "SELECT id, email, estado FROM usuarios;"
+docker compose -f compose.backend.yaml up -d --build
+docker compose -f compose.backend.yaml logs -f backend
+docker compose -f compose.backend.yaml down
 ```
 
-`docker compose down` apaga la base sin perder los datos; `docker compose down -v` también los borra. Al arrancar, Hibernate crea las tablas que falten (`ddl-auto=update`) y la aplicación carga los roles y, si se configuró, el administrador inicial sólo si no existen. Cambiar `ADMIN_PASSWORD` no cambia la contraseña de una cuenta ya creada.
+La base H2 vive en la memoria del proceso: detener el servicio o el contenedor pierde los datos, aunque no se borren volúmenes de Docker. En cada arranque, Hibernate recrea las tablas (`ddl-auto=create-drop`) y la aplicación carga los roles, el usuario demo si está habilitado y el administrador si se configuró. Antes de una demo, volver a crear los usuarios y direcciones necesarios; los IDs de una ejecución anterior no deben reutilizarse como datos persistentes.
 
 Configuración por variables de entorno (todas opcionales en desarrollo):
 
 | Variable | Uso | Valor por defecto |
 |---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME` | Ubicación de PostgreSQL | `localhost`, `5432`, `deliverygo_usuarios` |
-| `DB_USERNAME` y `DB_PASSWORD` | Credenciales de PostgreSQL; `docker-compose.yml` usa las mismas variables para crear la base | `deliverygo` y `deliverygo` (sólo desarrollo local) |
+| `SERVER_PORT` | Puerto HTTP al ejecutar con Maven; el contenedor publica el puerto fijo de su archivo Compose | `8089` |
+| `H2_CONSOLE_ENABLED` | Habilita la consola web de H2 para desarrollo local | `true` |
+| `DEMO_USER_ENABLED` | Crea el usuario CLIENTE de demostración al arrancar | `true` |
 | `JWT_SECRET` | Secreto de firma del JWT, mínimo 32 caracteres | Valor de desarrollo local; **no usarlo en ambientes compartidos** |
 | `JWT_EXPIRATION_MINUTES` | Vigencia del token | `60` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes del Portal, separados por coma | `http://localhost:5173,http://localhost:5174` |
@@ -169,7 +193,9 @@ Configuración por variables de entorno (todas opcionales en desarrollo):
 | `NOTIFICACIONES_URL` y `NOTIFICACIONES_TIMEOUT_MS` | URL base y tiempo de espera del cliente HTTP de Notificaciones. Si la URL apunta a este mismo servicio (mismo puerto en localhost), la app no arranca | `http://localhost:8089` y `2000` |
 | `NOTIFICACIONES_PLANTILLA_BIENVENIDA` y `NOTIFICACIONES_PLANTILLA_RECUPERACION` | Nombres de las plantillas en Notificaciones | `USUARIO_BIENVENIDA_EMAIL` y `RECUPERACION_PASSWORD_EMAIL` |
 
-`src/main/resources/application.properties.example` documenta el resto de la configuración. No se deben subir secretos reales al repositorio.
+La configuración vigente está en [`application.properties`](src/main/resources/application.properties); [`application.properties.example`](src/main/resources/application.properties.example) sirve como referencia. Las variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` de la versión anterior no están conectadas a la configuración actual de H2.
+
+Con Maven, definir las variables en la misma terminal antes de arrancar. Con Docker, `compose.backend.yaml` sólo pasa las variables listadas en su bloque `environment`; exportar otra variable en la terminal no basta para enviarla al contenedor. No se deben subir secretos reales al repositorio.
 
 - Swagger UI: `http://localhost:8089/swagger-ui.html` (JSON en `/v3/api-docs`).
 - Base de datos: H2 en memoria. La consola web está en `http://localhost:8089/h2-console` (JDBC URL `jdbc:h2:mem:deliverygo_usuarios`, usuario `sa`, sin contraseña); se desactiva con `H2_CONSOLE_ENABLED=false`. Al arrancar se crean los roles CLIENTE, COMERCIO, REPARTIDOR y ADMIN.
@@ -189,7 +215,6 @@ $env:ADMIN_EMAIL = 'admin@deliverygo.test'
 $env:ADMIN_PASSWORD = 'AdminDemo2026!'
 # Opcional, sólo para ver el token de recuperación en el log del mock local:
 $env:MOCK_LOG_RECOVERY_TOKEN = 'true'
-docker compose up -d
 mvn spring-boot:run
 ```
 
