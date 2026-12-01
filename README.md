@@ -183,7 +183,7 @@ Configuración por variables de entorno (todas opcionales en desarrollo):
 | `SERVER_PORT` | Puerto HTTP al ejecutar con Maven; el contenedor publica el puerto fijo de su archivo Compose | `8089` |
 | `H2_CONSOLE_ENABLED` | Habilita la consola web de H2 para desarrollo local | `true` |
 | `DEMO_USER_ENABLED` | Crea el usuario CLIENTE de demostración al arrancar | `true` |
-| `JWT_SECRET` | Secreto de firma del JWT, mínimo 32 caracteres | Valor de desarrollo local; **no usarlo en ambientes compartidos** |
+| `JWT_SECRET` | Secreto de firma del JWT, mínimo 32 bytes en UTF-8 (32 caracteres si son ASCII) | Valor de desarrollo local; **no usarlo en ambientes compartidos** |
 | `JWT_EXPIRATION_MINUTES` | Vigencia del token | `60` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes del Portal, separados por coma | `http://localhost:5173,http://localhost:5174` |
 | `ADMIN_EMAIL` y `ADMIN_PASSWORD` | Primer administrador (CU-06 y CU-07); se definen juntos, la contraseña tiene entre 8 caracteres y 72 bytes | Sin ellos no se crea ningún administrador |
