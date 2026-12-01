@@ -128,6 +128,20 @@ src/test/java/ar/edu/uade/api/deliverygo/usuarios/   Pruebas de integración y u
 
 Grupo 02 · Aplicaciones Interactivas · UADE · Prof. Alejandro Foglino: Camacho Lucas, Gorgal Carla Fátima, Hanine Santiago y Safadie Ezra. La participación de cada integrante se comprueba en el historial de commits y Pull Requests del repositorio.
 
+### Evidencia de aportes de Carla Fátima Gorgal
+
+Para acompañar la revisión de la entrega, esta selección enlaza cambios registrados con autoría `CarlaGorgal2002`. Los enlaces permiten revisar el contenido y las coautorías consignadas en cada commit; no representan un inventario de los aportes de todo el equipo ni una atribución exclusiva de todo el módulo.
+
+| Trabajo registrado | Evidencia en el historial |
+|---|---|
+| Implementación de los nueve endpoints de CU-01 a CU-05, validaciones, JWT y pruebas | [2f75d4b](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/2f75d4b8a3cf2f1ae4415760b3aedf697e8e9ae4) |
+| Implementación de CU-06 a CU-10: administración, recuperación de contraseña, sesión y consultas de módulos | [21b2d3e](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/21b2d3eca0d33d2c699e322d3d693ff882e618bd) |
+| Entrega con Postman, diagramas y evidencia de integración | [97588f1](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/97588f17537da27020a226cc5d7dfe53963d35c1) |
+| Revisión de los quince diagramas con capas y participantes de la plantilla | [36655ea](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/36655ea9fac56420be464d296f45332ed2f40432) |
+| Consolidación del acta de decisiones técnicas | [ce9e64d](https://github.com/CarlaGorgal2002/deliverygo-usuarios-auth/commit/ce9e64da51e2c0dbb84e9b46d16ed4708d1882c8) |
+
+El conteo de commits no mide por sí solo el alcance ni la calidad del trabajo: conviene evaluar los cambios, los casos de uso y sus pruebas. Las decisiones de estos commits son históricas; la configuración vigente y las modificaciones posteriores del equipo se describen en las demás secciones y en el historial completo.
+
 ## Limitaciones conocidas
 
 - La firma del JWT es HS256 con un secreto compartido (`JWT_SECRET`). La firma asimétrica que menciona la clase 11 requiere acordar el algoritmo y la distribución de claves con los demás equipos.
